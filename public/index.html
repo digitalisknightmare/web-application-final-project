@@ -1,13 +1,42 @@
-<html>
-
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <title>Express</title>
-  <link rel="stylesheet" href="/stylesheets/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkers Homepage</title>
+    <link rel="stylesheet" href="stylesheets/homepage.css">
 </head>
 
 <body>
-  <h1>Express</h1>
-  <p>Welcome to Express</p>
+    <main>
+      <section class="homepage">
+        <h1>Checkers</h1>
+
+        <p class="description"> Play a game of checkers with a friend on the same device! </p>
+
+        <img src="checkers.png">
+          
+          <button class="buttons" onclick="window.location.href='/checkers'">
+            Start a Match
+          </button>
+
+          <button class="buttons" disabled>
+            Create Account
+          </button>
+
+          <button class="buttons" disabled>
+            Player Statistics
+          </button>
+      
+      </section>
+
+    </main>
+  
+  <hr>
+  <p class= "footer">
+    Web App Development | BSU Fall 2026
+  </p>
+
 </body>
 
 </html>

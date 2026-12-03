@@ -1,0 +1,33 @@
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: aliceblue;
+}
+
+.homepage {
+    margin-top: 40px;
+    text-align: center;
+}
+
+.buttons {
+    padding: 10px 15px;
+    cursor: pointer;
+    margin: 5px;
+    font-size:medium
+}
+
+hr{
+    margin-top: 20px;
+    width: 95%;
+}
+
+.footer{
+    text-align: center;
+    font-size: small;
+}
+
+img {
+    width: 300px;
+    height: auto;
+    display: block;
+    margin: 20px auto;
+}
