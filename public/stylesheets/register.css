@@ -1,0 +1,40 @@
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: aliceblue;
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    padding: 20px;
+}
+
+.form-signup {
+    width: 450px;
+    padding: 30px;
+    border: 2px solid black;
+}
+
+.form-control {
+    width: 100%;
+    padding: 15px;
+    margin-bottom: 20px;
+    box-sizing: border-box;
+    font-size: large;
+}
+
+.reg-buttons {
+    padding: 10px 15px;
+    cursor: pointer;
+    margin: 5px;
+    font-size:larger;
+}
+
+hr{
+    margin-top: 40px;
+    width: 95%;
+}
+
+.footer{
+    font-size: small;
+}
