@@ -49,6 +49,16 @@ router.get('/stats',loggedIn, function(req, res){
   res.sendFile(path.join(__dirname,'..', 'public','stats.html'));
 });
 
+router.get('/statsOut', function(req, res, next) {
+  client.query('SELECT username, wins, losses FROM players WHERE id=$1', [req.user.id], function(err, result) {
+    if (err) {
+      return next(err);
+    }
+    res.json(result.rows[0]);
+  });
+});
+
+
 function notLoggedIn(req, res, next) {
   if (!req.user) {
     next();
