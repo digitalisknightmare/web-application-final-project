@@ -33,6 +33,12 @@
     <p class= "footer">
         Web App Development | BSU Fall 2026
     </p>
-
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const name = urlParams.get('message');
+    if (message) {
+      document.getElementById('message').innerHTML = name;
+    }
+  </script>
 </body>
 </html>

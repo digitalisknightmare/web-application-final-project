@@ -91,11 +91,15 @@ function createUser(req, res, next){
       return next(err); // throw error.
     }
     console.log("Account created successfully");
-    res.redirect('/users/login?message=We+created+your+account+successfully!');
+    res.redirect('/users/register?message=Account+Created+Successfully!');
   });
 }
 
 router.post('/register', function(req, res, next) {
+  if (req.body.password !== req.body.confirmPassword) {
+          res.redirect('/users/register?message=Passwords+Do+Not+Match');
+      }
+  else {
   client.query('SELECT * FROM players WHERE username=$1',[req.body.username], function(err,result){
     if (err) {
       console.log("sql error ");
@@ -103,13 +107,13 @@ router.post('/register', function(req, res, next) {
     }
     else if (result.rows.length > 0) {
       console.log("account exists");
-      res.redirect('/users/register?error=User+exists');
+      res.redirect('/users/register?message=Username+Is+Taken');
     }
     else {
       console.log("no account with that name");
       createUser(req, res, next);
     }
-  });
+  }); }
 });
 // new stuff ends here
 
