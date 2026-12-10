@@ -44,16 +44,16 @@ function loggedIn(req, res, next) {
   }
 }
 
-router.get('/profile',loggedIn, function(req, res){
+router.get('/stats',loggedIn, function(req, res){
   // req.user: passport middleware adds "user" object to HTTP req object
-  res.sendFile(path.join(__dirname,'..', 'public','profile.html'));
+  res.sendFile(path.join(__dirname,'..', 'public','stats.html'));
 });
 
 function notLoggedIn(req, res, next) {
   if (!req.user) {
     next();
   } else {
-    res.redirect('/users/profile');
+    res.redirect('/users/stats');
   }
 }
 
@@ -72,7 +72,7 @@ router.post('/login',
   function(req, res, next) {
     //let prefer = req.user.prefer;
     //console.log("preferred Name: ", prefer);
-    res.redirect('/users/profile');
+    res.redirect('/users/stats');
 });
 
 
