@@ -70,3 +70,12 @@ body {
     cursor: pointer;
     display: none;
 } 
+
+hr{
+    margin-top: 40px;
+    width: 95%;
+}
+
+.footer{
+    font-size: small;
+}
