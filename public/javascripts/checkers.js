@@ -31,7 +31,7 @@ socket.on('opponentLeft', () => {
 
 async function loadStats() {
     try {
-        const res = await fetch('/player-stats');
+        const res = await fetch('/users/statsOut');
         if (!res.ok) throw new Error('Not logged in');
         const stats = await res.json();
         document.getElementById('stat-username').innerText = stats.username;
@@ -275,7 +275,7 @@ async function reportResult(winnerColor) {
 
     const result = myColor === winnerColor ? 'win' : 'loss';
     try {
-        await fetch('/game-result', {
+        await fetch('/users/game-result', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ result })

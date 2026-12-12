@@ -8,6 +8,11 @@ router.get('/', function(req, res, next) {
 });
 
 router.get('/checkers', function(req, res, next) {
+  // forces player to login before starting match
+  if (!req.user) {
+    req.session.redirectTo = '/checkers';
+    return res.redirect('/users/login');
+  }
   res.sendFile(path.join(__dirname, '..', 'public', 'checkers.html'));
 });
 

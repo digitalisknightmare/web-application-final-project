@@ -3,8 +3,7 @@ var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 
-// add this line before var indexRouter = require('./routes/index');
-// If not, you MAY have an errpr: password is not a string
+
 var env = require('dotenv').config();
 
 var indexRouter = require('./routes/index');
@@ -12,7 +11,7 @@ var usersRouter = require('./routes/users');
 
 var app = express();
 
-// Must be after the line app = express();
+
 var session = require('express-session'); // to use session
 
 const Client = require('pg').Client;
@@ -27,11 +26,11 @@ client.connect(); //connect to database
 var bcrypt = require('bcryptjs');
 //  authentication middleware
 var passport = require('passport');
-// authentication locally (not using passport-google, passport-twitter, passport-github...)
+// authentication locally
 var LocalStrategy = require('passport-local').Strategy;
 
 passport.use(new LocalStrategy({
-  usernameField: 'username', // form field name
+  usernameField: 'username',
   passwordField: 'password'
   },
   function(username, password, done) {
@@ -57,7 +56,6 @@ passport.use(new LocalStrategy({
 
 // Store user information into session
 passport.serializeUser(function(user, done) {
-  //return done(null, user.id);
   return done(null, user);
 });
 
@@ -78,7 +76,7 @@ app.use(session({
 
 app.use(passport.initialize());
 app.use(passport.session());
-// new stuff ends here
+
 
 
 

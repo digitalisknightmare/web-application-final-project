@@ -1,13 +1,8 @@
 var express = require('express');
 var router = express.Router();
-/*
-// localhost:3000/users/
-router.get('/', function(req, res, next) {
-  res.send('respond with a resource');
-});
-*/
+
 var db = require('../db');
-// new stuff
+
 var path = require('path');
 // Connect to process.env.DATABASE_URL when your app initializes:
 // get only Client class from pg package
@@ -30,7 +25,7 @@ router.get('/logout', function(req, res, next){
       console.log("unable to logout:", err);
       return next(err);
     }
-  });   //passport provide it
+  });   
   res.redirect('/'); // Successful. redirect to localhost:3000/
 });
 
@@ -73,16 +68,20 @@ router.get('/login', notLoggedIn, function(req, res){
   res.sendFile(path.join(__dirname,'..', 'public','login.html'));
 });
 
-// localhost:3000/users/login
-// authentication locally (not using passport-google, passport-twitter, passport-github...)
+
+// login directs either to stats page or checkers page
 router.post('/login',
+   function(req, res, next) {
+    res.locals.redirectTo = req.session.redirectTo;
+    next();
+  },
   passport.authenticate('local', {
     failureRedirect: '/users/login?message=Incorrect+credentials'
   }),
-  function(req, res, next) {
-    //let prefer = req.user.prefer;
-    //console.log("preferred Name: ", prefer);
-    res.redirect('/users/stats');
+   function(req, res, next) {
+    var redirectTo = res.locals.redirectTo || '/users/stats';
+    delete req.session.redirectTo;
+    res.redirect(redirectTo);
 });
 
 
@@ -128,7 +127,7 @@ router.post('/register', function(req, res, next) {
 
 // Function for saving wins and losses to the database.
 router.post('/game-result', async function (req, res) {
-  if (!req.loggedIn()) {
+  if (!req.user) {
     return res.status(401).json({ error: 'Not logged in' });
   }
 
@@ -145,18 +144,6 @@ router.post('/game-result', async function (req, res) {
     console.error(err);
     res.status(500).json({ error: 'Database error' });
   }
-});
-
-router.get('/player-stats', async function (req, res) {
-  if (!req.loggedIn()) {
-    return res.status(401).json({ error: 'Not logged in' });
-  }
-  client.query('SELECT username, wins, losses FROM players WHERE username = $1',[req.body.username], function(err,result) {
-    if(err) {
-      console.log("sql error");
-      next(err);
-    }
-  });
 });
 
 module.exports = router;
