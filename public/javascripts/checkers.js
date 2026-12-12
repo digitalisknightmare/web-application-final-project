@@ -1,3 +1,46 @@
+const socket = io(); 
+socket.on('connect', () => console.log('connected as', socket.id)); // Connect to socket.io.
+
+// Start as null
+let myColor = null;
+
+// Ensure that the user recieves a color from the server
+socket.on('assignColor', (color) => {
+    myColor = color;
+    console.log('you are', color);
+});
+
+socket.on('assignColor', (color) => {
+    myColor = color;
+    console.log('you are', color);
+    updateGameStatus();   // refresh the text now that we know who we are
+});
+
+// If the server recieves a movement command, update board.
+socket.on('opponentMove', ({ fromRow, fromCol, toRow, toCol }) => {
+    const piece = document.querySelector(`.piece[data-row='${fromRow}'][data-col='${fromCol}']`);
+    if (!piece) return;
+    movePiece(piece, toRow, toCol);   // same function, no emit inside it
+});
+
+socket.on('opponentLeft', () => {
+  gameStatus.innerText = 'Opponent left. Refresh to start a new game.';
+  board.style.pointerEvents = 'none';
+  restartButton.style.display = 'none';
+});
+
+async function loadStats() {
+    try {
+        const res = await fetch('/player-stats');
+        if (!res.ok) throw new Error('Not logged in');
+        const stats = await res.json();
+        document.getElementById('stat-username').innerText = stats.username;
+        document.getElementById('stat-wins').innerText = stats.wins;
+        document.getElementById('stat-losses').innerText = stats.losses;
+    } catch (err) {
+        document.getElementById('stat-username').innerText = 'Guest';
+    }
+}
 // Setting up perameters
 const board = document.getElementById('gameboard');
 const gameStatus = document.getElementById('gamestatus');
@@ -41,6 +84,8 @@ function createBoard() {
 
 // A function to handle what happens when the user clicks on a square.
 function handleSquareClick(e) {
+    // The player can only move on their turn.
+    if (currentPlayer !== myColor) return;
     // Determine where the square is.
     const square = e.target.classList.contains('square') ? e.target : e.target.parentElement;
     const row = parseInt(square.dataset.row);
@@ -52,6 +97,12 @@ function handleSquareClick(e) {
             selectedPiece.classList.remove('selected');
             selectedPiece = null;
         } else if (!square.firstChild && isValidMode(selectedPiece, row, col)) { // Checks if the square has no piece, and if the move is valid.
+            socket.emit('move', { // If the move is valid, send it to the server.
+            fromRow: parseInt(selectedPiece.dataset.row),
+            fromCol: parseInt(selectedPiece.dataset.col),
+            toRow: row,
+            toCol: col
+            });
             movePiece(selectedPiece, row, col);
         }
         // If it contains a piece that belongs to the current player, select that piece.
@@ -192,8 +243,13 @@ function getAvailableCapturesForPiece(piece) {
         {rowDir:-1, colDir: -1},
         {rowDir: -1, colDir: 1}
     ];
+
+    const isKing = piece.classList.contains('king');
+    const forward = piece.classList.contains('red') ? -1 : 1;
+
     const captures = [];
     directions.forEach(direction => {
+        if (!isKing && direction.rowDir !== forward) return;
         // Once again, getting all the data for the squares we need.
         const targetRow = row + 2 * direction.rowDir;
         const targetCol = col + 2 * direction.colDir;
@@ -211,29 +267,56 @@ function getAvailableCapturesForPiece(piece) {
     return captures;
 }
 
+let resultReported = false;
+
+async function reportResult(winnerColor) {
+    if (resultReported) return;
+    resultReported = true; // Ensure that the win can't be reported multiple times.
+
+    const result = myColor === winnerColor ? 'win' : 'loss';
+    try {
+        await fetch('/game-result', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ result })
+        });
+    } catch (err) {
+        console.error('Could not report result:', err);
+    }
+}
+
 // On every turn, check if the game has ended.
 function checkWinCondition() {
     if (redPieces === 0) {
         gameStatus.innerText = "Black wins!";
         endGame();
+        reportResult('black');
         return true;
     } else if (blackPieces === 0 ) {
         gameStatus.innerText = "Red Wins!";
         endGame();
+        reportResult('red');
         return true;
     }
     return false;
+
 }
 
 // Based on who the current player is, switch the player to the other one.
 function endTurn() {
     currentPlayer = currentPlayer === 'red' ? 'black' : 'red';
-    updateGameStatus();
+    if (redPieces > 0 && blackPieces > 0) updateGameStatus();
 }
 
 // Switches the in-game text to reflect who's currently playing.
 function updateGameStatus() {
+    if (myColor === currentPlayer) {
+        gameStatus.innerText = `Your turn`;
+        gameStatus.style.color = 'green';
+    } else {
     gameStatus.innerText = `${currentPlayer.charAt(0).toUpperCase() + currentPlayer.slice(1)}'s turn`;
+    gameStatus.style.color = 'black';
+    }
 }
 
 // When game is over, make the checkers board unresponsive, and show the "game restart" button.
@@ -254,6 +337,8 @@ function restartGame() {
     createBoard();
     updateGameStatus();
     isMultiCapture = false;
+    resultReported = false;
+    loadStats();
 }
 
 // Add the event listener to reset button, create the board, and say who's playing first.
@@ -261,3 +346,4 @@ restartButton.addEventListener('click', restartGame);
 
 createBoard();
 updateGameStatus();
+loadStats();

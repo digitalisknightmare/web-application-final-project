@@ -6,7 +6,7 @@ router.get('/', function(req, res, next) {
   res.send('respond with a resource');
 });
 */
-
+var db = require('../db');
 // new stuff
 var path = require('path');
 // Connect to process.env.DATABASE_URL when your app initializes:
@@ -125,6 +125,38 @@ router.post('/register', function(req, res, next) {
     }
   }); }
 });
-// new stuff ends here
+
+// Function for saving wins and losses to the database.
+router.post('/game-result', async function (req, res) {
+  if (!req.loggedIn()) {
+    return res.status(401).json({ error: 'Not logged in' });
+  }
+
+  const { result } = req.body;
+  let column;
+  if (result === 'win') column = 'wins';
+  else if (result === 'loss') column = 'losses';
+  else return res.status(400).json({ error: 'Invalid result' });
+
+  try {
+    await db.query(`UPDATE players SET ${column} = ${column} + 1 WHERE username = $1`, [req.user.username]);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+router.get('/player-stats', async function (req, res) {
+  if (!req.loggedIn()) {
+    return res.status(401).json({ error: 'Not logged in' });
+  }
+  client.query('SELECT username, wins, losses FROM players WHERE username = $1',[req.body.username], function(err,result) {
+    if(err) {
+      console.log("sql error");
+      next(err);
+    }
+  });
+});
 
 module.exports = router;
