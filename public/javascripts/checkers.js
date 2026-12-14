@@ -85,7 +85,7 @@ function createBoard() {
 // A function to handle what happens when the user clicks on a square.
 function handleSquareClick(e) {
     // The player can only move on their turn.
-    if (currentPlayer !== myColor) return;
+    if (currentPlayer !== myColor && isMultiCapture && square.firstChild && square.firstChild !== selectedPiece) return;
     // Determine where the square is.
     const square = e.target.classList.contains('square') ? e.target : e.target.parentElement;
     const row = parseInt(square.dataset.row);
@@ -189,7 +189,7 @@ function movePiece(piece,row,col) {
             const furtherCaptures = getAvailableCapturesForPiece(piece);
             if (furtherCaptures.length > 0) {
                 isMultiCapture = true;
-                selectPiece(piece);
+                if (currentPlayer === myColor) selectPiece(piece);
                 return;
             } else {
                 isMultiCapture = false;
@@ -304,6 +304,8 @@ function checkWinCondition() {
 
 // Based on who the current player is, switch the player to the other one.
 function endTurn() {
+    selectedPiece = null;
+    document.querySelectorAll('.selected').forEach(p => p.classList.remove('selected'));
     currentPlayer = currentPlayer === 'red' ? 'black' : 'red';
     if (redPieces > 0 && blackPieces > 0) updateGameStatus();
 }
