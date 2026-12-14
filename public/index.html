@@ -15,17 +15,25 @@
         <p class="description"> Play a game of checkers with a friend! </p>
 
         <img src="checkers.png">
+
+        <div id="message">
+          <br>
+        </div>
           
           <button class="buttons" onclick="window.location.href='/checkers'">
             Start a Match
+          </button>
+
+          <button class="buttons"  onclick="window.location.href='/users/login'">
+            Player Statistics
           </button>
 
           <button class="buttons"  onclick="window.location.href='/users/register'">
             Create Account
           </button>
 
-          <button class="buttons"  onclick="window.location.href='/users/login'">
-            Player Statistics
+          <button class="buttons"  onclick="window.location.href='/users/logout'">
+            Log Out
           </button>
       
       </section>
@@ -36,7 +44,15 @@
   <p class= "footer">
     Web App Development | BSU Fall 2026
   </p>
-
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const name = urlParams.get('message');
+    if (message) {
+      document.getElementById('message').innerHTML = name;
+      // get rid of message after refresh
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  </script>
 </body>
 
 </html>

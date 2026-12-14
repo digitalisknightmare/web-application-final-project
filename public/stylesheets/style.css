@@ -38,3 +38,8 @@ hr{
 .footer{
     font-size: small;
 }
+
+#message{
+    color:red;
+    font-size:larger;
+}

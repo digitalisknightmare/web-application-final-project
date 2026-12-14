@@ -38,6 +38,8 @@
     const name = urlParams.get('message');
     if (message) {
       document.getElementById('message').innerHTML = name;
+      // get rid of message after refresh
+      window.history.replaceState(null, '', window.location.pathname);
     }
   </script>
 </body>

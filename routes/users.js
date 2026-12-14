@@ -20,13 +20,17 @@ var passport = require('passport');
 var bcrypt = require('bcryptjs');
 
 router.get('/logout', function(req, res, next){
+  // only logout if user is logged in
+  if (!req.user) {
+  return res.redirect('/');
+}
   req.logout(function(err) {
     if (err) {
       console.log("unable to logout:", err);
       return next(err);
     }
   });   
-  res.redirect('/'); // Successful. redirect to localhost:3000/
+  res.redirect('/?message=You+Have+Been+Logged+Out');
 });
 
 
@@ -76,7 +80,7 @@ router.post('/login',
     next();
   },
   passport.authenticate('local', {
-    failureRedirect: '/users/login?message=Incorrect+credentials'
+    failureRedirect: '/users/login?message=Incorrect+Credentials'
   }),
    function(req, res, next) {
     var redirectTo = res.locals.redirectTo || '/users/stats';
@@ -100,7 +104,7 @@ function createUser(req, res, next){
       return next(err); // throw error.
     }
     console.log("Account created successfully");
-    res.redirect('/users/register?message=Account+Created+Successfully!');
+    res.redirect('/users/register?message=Account+Created+Successfully');
   });
 }
 
