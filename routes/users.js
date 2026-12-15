@@ -104,7 +104,7 @@ function createUser(req, res, next){
       return next(err); // throw error.
     }
     console.log("Account created successfully");
-    res.redirect('/users/register?message=Account+Created+Successfully');
+    res.redirect('/?message=Account+Created+Successfully');
   });
 }
 
